@@ -17,13 +17,16 @@ jobs:
 
       - name: Install ESP8266 and AVR cores + libraries
         run: |
-          URL="https://github.com"
+          HOST="github.com"
+          PATH_JSON="esp8266/Arduino/releases/download/3.1.2/package_esp8266com_index.json"
+          URL="https://${HOST}/${PATH_JSON}"
           arduino-cli core update-index --additional-urls "$URL"
           arduino-cli core install esp8266:esp8266 --additional-urls "$URL"
           arduino-cli core install arduino:avr
           mkdir -p ~/Arduino/libraries
           for z in OSS-dependencies/*.zip; do [ -f "$z" ] && unzip -q -o "$z" -d ~/Arduino/libraries/; done
           arduino-cli lib install "PubSubClient" "WiFiManager" "ArduinoJson"
+
 
 
       - name: Link P1P2MQTT library
