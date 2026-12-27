@@ -17,8 +17,9 @@ jobs:
 
       - name: Install ESP8266 and AVR cores + libraries
         run: |
-          arduino-cli core update-index --additional-urls https://esp8266.com
-          arduino-cli core install esp8266:esp8266 --additional-urls https://esp8266.com
+          URL="https://esp8266.com"
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install esp8266:esp8266 --additional-urls "$URL"
           arduino-cli core install arduino:avr
           mkdir -p ~/Arduino/libraries
           for z in OSS-dependencies/*.zip; do [ -f "$z" ] && unzip -q -o "$z" -d ~/Arduino/libraries/; done
