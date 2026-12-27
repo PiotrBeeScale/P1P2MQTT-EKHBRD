@@ -20,11 +20,12 @@ jobs:
           arduino-cli core update-index --additional-urls https://esp8266.com
           arduino-cli core install esp8266:esp8266 --additional-urls https://esp8266.com
           arduino-cli core install arduino:avr
+          mkdir -p ~/Arduino/libraries
+          for z in OSS-dependencies/*.zip; do [ -f "$z" ] && unzip -q -o "$z" -d ~/Arduino/libraries/; done
           arduino-cli lib install "PubSubClient" "WiFiManager" "ArduinoJson"
 
       - name: Link P1P2MQTT library
         run: |
-          mkdir -p ~/Arduino/libraries
           ln -s "$GITHUB_WORKSPACE" ~/Arduino/libraries/P1P2MQTT
 
       - name: Compile ESP8266 bridge (.bin)
