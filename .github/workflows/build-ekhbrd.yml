@@ -14,7 +14,6 @@ jobs:
 
       - name: Setup Arduino CLI
         uses: arduino/setup-arduino-cli@v2
-
       - name: Install ESP8266 and AVR cores + libraries
         run: |
           HOST="github.com"
@@ -24,9 +23,8 @@ jobs:
           arduino-cli core install esp8266:esp8266 --additional-urls "$URL"
           arduino-cli core install arduino:avr
           mkdir -p ~/Arduino/libraries
-          for z in OSS-dependencies/*.zip; do [ -f "$z" ] && unzip -q -o "$z" -d ~/Arduino/libraries/; done
-          arduino-cli lib install "PubSubClient" "WiFiManager" "ArduinoJson@6.21.5" "ESP Telnet"
-
+          arduino-cli lib install "AsyncMqttClient" "ESPAsyncTCP" "WiFiManager" "ArduinoJson@6.21.5" "ESP Telnet"
+          find OSS-dependencies -name "*.zip" -exec unzip -q -o {} -d ~/Arduino/libraries/ \;
 
 
       - name: Link P1P2MQTT library
