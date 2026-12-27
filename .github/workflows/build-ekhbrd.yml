@@ -14,6 +14,7 @@ jobs:
 
       - name: Setup Arduino CLI
         uses: arduino/setup-arduino-cli@v2
+
       - name: Install ESP8266 and AVR cores + libraries
         run: |
           HOST="github.com"
@@ -23,9 +24,9 @@ jobs:
           arduino-cli core install esp8266:esp8266 --additional-urls "$URL"
           arduino-cli core install arduino:avr
           mkdir -p ~/Arduino/libraries
-          arduino-cli lib install "AsyncMqttClient" "ESPAsyncTCP" "WiFiManager" "ArduinoJson@6.21.5" "ESP Telnet"
+          arduino-cli lib install "WiFiManager" "ArduinoJson@6.21.5" "ESP Telnet"
           find OSS-dependencies -name "*.zip" -exec unzip -q -o {} -d ~/Arduino/libraries/ \;
-
+          rm -rf ~/Arduino/libraries/ESPAsyncTCP-master
 
       - name: Link P1P2MQTT library
         run: |
@@ -34,14 +35,15 @@ jobs:
       - name: Compile ESP8266 bridge (.bin)
         run: |
           arduino-cli compile --fqbn esp8266:esp8266:d1_mini \
-            --build-property "compiler.cpp.extra_flags=-DE_SERIES -DEKHBRD" \
+            --build-property "compiler.cpp.extra_flags=-DE_SERIES -DEKHBRD -w" \
+            --build-property "compiler.c.extra_flags=-w" \
             --output-dir build_out \
             examples/P1P2MQTT-bridge/P1P2MQTT-bridge.ino
 
       - name: Compile ATmega328P monitor (.hex)
         run: |
           arduino-cli compile --fqbn arduino:avr:uno \
-            --build-property "compiler.cpp.extra_flags=-DE_SERIES -DEKHBRD" \
+            --build-property "compiler.cpp.extra_flags=-DE_SERIES -DEKHBRD -w" \
             --output-dir build_out \
             examples/P1P2Monitor/P1P2Monitor.ino
 
