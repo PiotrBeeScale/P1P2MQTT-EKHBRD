@@ -3689,7 +3689,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       if (pubHa) {
                         HADEVICE_SELECT;
                         HADEVICE_SELECT_OPTIONS("\"Quiet Level 0\",\"Quiet Level 1\",\"Quiet Level 2\",\"Quiet Level 3\"", "'0':'Quiet Level 0','1':'Quiet Level 1','2':'Quiet Level 2','3':'Quiet Level 3'");
-                        HADEVICE_SELECT_COMMAND_TEMPLATE("{% set modesL={'Quiet Level 1':1,'Quiet Level 2':2,'Quiet Level 3':3}%} {{   ('E3A004D%02X 3A004C02'|format( ((modesL[value])|int)-1)) if value in modesL.keys() else 'E35000100'  }} ");
+                        HADEVICE_SELECT_COMMAND_TEMPLATE("{% if value == 'Quiet Level 0' %}E 38 9 0{% else %}E 38 9 4{% endif %}");
                         HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
                         PUB_CONFIG;
                       }
@@ -3736,7 +3736,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       QOS_SWITCH;
                       if (pubHaBit) {
                         HADEVICE_SWITCH;
-                        HADEVICE_SWITCH_PAYLOADS("E35004800 35004600", "E35004801 35004601");
+                        HADEVICE_SWITCH_PAYLOADS("E 38 2 1", "E 38 2 11");
                         HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
                         PUB_CONFIG;
                       }
@@ -3759,7 +3759,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       HADEVICE_CLIMATE_MODES("S/1/DHW", "\"off\",\"heat\"", "'0':'off','1':'heat'")
                       if (M.R.useDHW & 0x01) HADEVICE_CLIMATE_TEMPERATURE_CURRENT("T/1/Temperature_R5T_DHW_Tank")
                       HADEVICE_CLIMATE_TEMPERATURE_COMMAND("{{'E360003%04X'|format((value*10)|int)}}");
-                      HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E350040%02X 35003E%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                      HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E 38 2 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                       HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
                       PUB_CONFIG;
                     }
@@ -4628,7 +4628,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                     HATEMP1;
                     SUBDEVICE("_LWT");
                     HADEVICE_CLIMATE;
-                    if (1 || !M.R.controlRTX10) { // RT mode (both for 1 RT-ext and 2 RT, not for 0 LWT) // 1|| as these seem to work even in RT mode
+                    if (1 || !M.R.controlRTX10) {
                       if (M.R.climateMode & 0x40) { // WD
                         KEY("Deviation_Heating");
                         HADEVICE_CLIMATE_TEMPERATURE("S/0/Deviation_Heating", -10, 10, 1)
@@ -4639,11 +4639,11 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                         }
                         if (heatingMode || EE.haSetup || !(M.R.first030 & 0x04)) {
                           HADEVICE_CLIMATE_MODES("S/0/Altherma_On", "\"off\",\"heat\"", "'0':'off','1':'heat'")
-                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E35002F%02X 350031%02X 35002D%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E 38 0 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                           if (!heatingMode) espUptime030 = espUptime;
                         } else {
                           HADEVICE_CLIMATE_MODES("S/0/Altherma_On", "\"off\"", "'0':'off','1':'off'")
-                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0} %}{{'E35002F%02X 350031%02X 35002D%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0} %}{{'E 38 0 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                         }
                         HADEVICE_CLIMATE_TEMPERATURE_COMMAND("{%if(value<0)%}{{'E360008%04X'|format((65536+value*10)|int)}}{%else%}{{'E360008%04X'|format((value*10)|int)}}{%endif%}")
                         HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
@@ -4659,13 +4659,13 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                         }
                         if (heatingMode || EE.haSetup || !(M.R.first030 & 0x04)) {
                           HADEVICE_CLIMATE_MODES("S/0/Altherma_On", "\"off\",\"heat\"", "'0':'off','1':'heat'")
-                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E35002F%02X 350031%02X 35002D%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E 38 0 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                           if (!heatingMode) espUptime030 = espUptime;
                         } else {
                           HADEVICE_CLIMATE_MODES("S/0/Altherma_On", "\"off\"", "'0':'off','1':'off'")
-                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0} %}{{'E35002F%02X 350031%02X 35002D%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0} %}{{'E 38 0 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                         }
-                        HADEVICE_CLIMATE_TEMPERATURE_COMMAND("{{'E360006%04X'|format((value*10)|int)}}");
+                        HADEVICE_CLIMATE_TEMPERATURE_COMMAND("{{'E 38 3 %02X'|format((value)|int)}}");
                         HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
                         M.R.first030 |= 0x04;
                         PUB_CONFIG_COMMON_NAME("LWT_Heating");
@@ -4674,6 +4674,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                   }
                   VALUE_u0; // ensure Seen is set
                   return 0;
+#ifndef EKHBRD
           case 3 : // LWT cooling main zone
                   HACONFIG;
                   CHECK(1);
@@ -4789,6 +4790,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                   }
                   VALUE_u0; // ensure Seen is set
                   return 0;
+#endif				  
           case 5 : // LWT cooling add zone
                   HACONFIG;
                   CHECK(1);
