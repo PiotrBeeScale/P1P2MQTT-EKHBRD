@@ -4135,6 +4135,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
         case    2 : return 0;
         case    3 : SUBDEVICE("_LWT");                               HACONFIG; HATEMP1;                 QOS_CLIMATE;        KEY2_PUB_CONFIG_CHECK_ENTITY("Abs_Cooling");                               VALUE_f8_8_LE; // or f8s8? // in Abs mode
         case    4 : return 0;
+#ifndef EKHBRD
         case    5 : HACONFIG;
                     HATEMP1;
                     SUBDEVICE("_LWT2");
@@ -4144,7 +4145,9 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       KEY2_DEL_CONFIG_CHECK_ENTITY("Abs_Heating_Add");
                     }
                     VALUE_f8_8_LE; // or f8s8? // in Abs mode
+#endif
         case    6 : return 0;
+#ifndef EKHBRD
         case    7 : HACONFIG;
                     HATEMP1;
                     SUBDEVICE("_LWT2");
@@ -4154,8 +4157,10 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       KEY2_DEL_CONFIG_CHECK_ENTITY("Abs_Cooling_Add");
                     }
                     VALUE_f8_8_LE; // or f8s8? // in Abs mode
+#endif
         case    8 : SUBDEVICE("_LWT");                               HACONFIG; HATEMP1;                 QOS_CLIMATE;        KEY1_PUB_CONFIG_CHECK_ENTITY("Deviation_Heating");                         VALUE_s4abs1c;
         case    9 : SUBDEVICE("_LWT");                               HACONFIG; HATEMP1;                 QOS_CLIMATE;        KEY1_PUB_CONFIG_CHECK_ENTITY("Deviation_Cooling");                         VALUE_s4abs1c; // guess
+#ifndef EKHBRD
         case   10 :
                     SUBDEVICE("_LWT2");   
                     HACONFIG;
@@ -4178,6 +4183,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       KEY1_DEL_CONFIG_CHECK_ENTITY("Deviation_Cooling_Add");
                     }
                     VALUE_s4abs1c; // format guess
+#endif
         case   12 : // first package 37 instead of 00 (55 = initial target temp?)
         case   13 :
         case   14 :
