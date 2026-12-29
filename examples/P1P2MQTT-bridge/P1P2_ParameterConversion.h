@@ -3807,9 +3807,13 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
           case    8 : bcnt = 10; BITBASIS;
           case    0 : if (!(M.R.useDHW & 0x02)) return 0;
                       SUBDEVICE("_DHW");                             HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("DHW"); // follows DHW_Request
+#ifdef EKHBRD
+          case    1 : SUBDEVICE("_DHW");                             HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("Valve_DHW_Tank");
+#endif
           case    4 : if (!(M.R.useDHW & 0x01)) return 0;
                       SUBDEVICE("_Mode");                            HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("SHC_Tank");
           default   : UNKNOWN_BIT;
+
         }
         case    4 : return 0;
         case    5 : if (!(M.R.useDHW & 0x02)) return 0;
