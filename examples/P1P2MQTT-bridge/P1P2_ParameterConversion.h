@@ -3820,6 +3820,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
 #endif
 #ifdef EKHBRD	// EKHBRD-custom sensor.bridge0_lwt_lwt_setpoint 
         case    4 : SUBDEVICE("_LWT");
+					HACONFIG;
                     HATEMP1;
                     KEY1_PUB_CONFIG_CHECK_ENTITY("LWT_Setpoint");
                     VALUE_u8;
