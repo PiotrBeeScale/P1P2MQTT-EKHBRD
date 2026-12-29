@@ -3818,20 +3818,19 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       }
                       return 0;
 #endif
-#ifdef EKHBRD	// EKHBRD-custom sensor.bridge0_lwt_lwt_setpoint 
+          case    4 : if (!(M.R.useDHW & 0x01)) return 0;
+                      SUBDEVICE("_Mode");                            HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("SHC_Tank");
+          default   : UNKNOWN_BIT;
+        }
+#ifdef EKHBRD // EKHBRD-custom sensor.bridge0_lwt_lwt_setpoint
         case    4 : SUBDEVICE("_LWT");
-					HACONFIG;
+                    HACONFIG;
                     HATEMP1;
                     KEY1_PUB_CONFIG_CHECK_ENTITY("LWT_Setpoint");
                     VALUE_u8;
 #else
         case    4 : return 0;
-#endif  
-                      SUBDEVICE("_Mode");                            HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("SHC_Tank");
-          default   : UNKNOWN_BIT;
-
-        }
-        case    4 : return 0;
+#endif
         case    5 : if (!(M.R.useDHW & 0x02)) return 0;
                     SUBDEVICE("_DHW");
                     HATEMP1;
