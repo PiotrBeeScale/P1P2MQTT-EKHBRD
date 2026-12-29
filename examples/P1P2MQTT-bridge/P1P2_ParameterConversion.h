@@ -3808,7 +3808,15 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
           case    0 : if (!(M.R.useDHW & 0x02)) return 0;
                       SUBDEVICE("_DHW");                             HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("DHW"); // follows DHW_Request
 #ifdef EKHBRD
-          case    1 : SUBDEVICE("_DHW");                             HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("Valve_DHW_Tank");
+          case    1 : SUBDEVICE("_DHW");
+                      HACONFIG;
+                      CHECKBIT;
+                      if (pubHa || pubEntity) {
+                        KEY("Valve_DHW_Tank");
+                        PUB_CONFIG;
+                        VALUE_flag8;
+                      }
+                      return 0;
 #endif
           case    4 : if (!(M.R.useDHW & 0x01)) return 0;
                       SUBDEVICE("_Mode");                            HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("SHC_Tank");
