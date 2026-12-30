@@ -3607,17 +3607,6 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
         default   : return 0; // 0th and every 3rd byte 01, others 00, likely no info here
       }
     }
-#ifdef EKHBRD // EKHBRD-custom read actual LWT_Setpoint (0x2C = 44 C) from 00F038 byte 4
-    case 0x38 : if ((packetDst == 0xF0) && (packetSrc == 0x00) && (payloadIndex == 4)) {
-                  CAT_SETTING;
-                  SUBDEVICE("_LWT");
-                  HACONFIG;
-                  HATEMP1;
-                  KEY1_PUB_CONFIG_CHECK_ENTITY("LWT_Setpoint");
-                  VALUE_u8;
-                }
-                return 0;
-#endif
     // Main package communication packet types 10-16
     // STARTHERE
 
