@@ -5121,7 +5121,6 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
 #ifdef EKHBRD // EKHBRD-custom read actual LWT_Setpoint (0x2C = 44 C) from 00F038 byte 4
                 if ((packetDst == 0xF0) && (packetSrc == 0x00)) {
                   if (payloadIndex == 4) {
-                    CAT_SETTING;
                     SUBDEVICE("_LWT");
                     HACONFIG;
                     HATEMP1;
