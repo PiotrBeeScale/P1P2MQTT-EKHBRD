@@ -1290,6 +1290,10 @@ byte calculatePti(const byte packetSrc, const byte packetDst, const byte packetT
                 break;
     case 0x30 : pti = (PCKTP_END - PCKTP_START) + 1;
                 break;
+#ifdef EKHBRD // EKHBRD-custom allow 00F038 packet tracking
+    case 0x38 : if (packetDst == 0xF0) pti = (PCKTP_END - PCKTP_START) + 1;
+                break;
+#endif
     case 0x31 : pti = (PCKTP_END - PCKTP_START) + 2;
                 // aux_split reply only:
                 if (packetSrc == 0x40) switch (packetDst) {
@@ -3603,6 +3607,17 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
         default   : return 0; // 0th and every 3rd byte 01, others 00, likely no info here
       }
     }
+#ifdef EKHBRD // EKHBRD-custom read actual LWT_Setpoint (0x2C = 44 C) from 00F038 byte 4
+    case 0x38 : if ((packetDst == 0xF0) && (packetSrc == 0x00) && (payloadIndex == 4)) {
+                  CAT_SETTING;
+                  SUBDEVICE("_LWT");
+                  HACONFIG;
+                  HATEMP1;
+                  KEY1_PUB_CONFIG_CHECK_ENTITY("LWT_Setpoint");
+                  VALUE_u8;
+                }
+                return 0;
+#endif
     // Main package communication packet types 10-16
     // STARTHERE
 
@@ -3822,15 +3837,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       SUBDEVICE("_Mode");                            HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("SHC_Tank");
           default   : UNKNOWN_BIT;
         }
-#ifdef EKHBRD // EKHBRD-custom sensor.bridge0_lwt_lwt_setpoint
-        case    4 : SUBDEVICE("_LWT");
-                    HACONFIG;
-                    HATEMP1;
-                    KEY1_PUB_CONFIG_CHECK_ENTITY("LWT_Setpoint");
-                    VALUE_u8;
-#else
-        case    4 : return 0;
-#endif
+#        case    4 : return 0;
         case    5 : if (!(M.R.useDHW & 0x02)) return 0;
                     SUBDEVICE("_DHW");
                     HATEMP1;
