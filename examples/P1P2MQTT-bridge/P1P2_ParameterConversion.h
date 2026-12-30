@@ -5118,19 +5118,26 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
       default :               return 0; // unknown packetSrc
     }
     case 0x38 : // fallthrough 24-bit
-#ifdef EKHBRD // EKHBRD-custom read actual LWT_Setpoint (0x2C = 44 C) from 00F038 byte 4
+#ifdef EKHBRD // EKHBRD-custom read LWT_Setpoint (byte 4) and WD_Curve_Offset_Raw (byte 18) from 00F038
                 if ((packetDst == 0xF0) && (packetSrc == 0x00)) {
                   if (payloadIndex == 4) {
-                    CAT_SETTING;  
+                    CAT_SETTING;
                     SUBDEVICE("_LWT");
                     HACONFIG;
                     HATEMP1;
                     KEY1_PUB_CONFIG_CHECK_ENTITY("LWT_Setpoint");
                     VALUE_u8;
                   }
+                  if (payloadIndex == 18) {
+                    CAT_SETTING;
+                    SUBDEVICE("_LWT");
+                    HACONFIG;
+                    KEY1_PUB_CONFIG_CHECK_ENTITY("WD_Curve_Offset_Raw");
+                    VALUE_u8;
+                  }
                   return 0;
                 }
-#endif	
+#endif
     case 0x39 : // fallthrough 24-bit
     case 0x3D : SUBDEVICE("_38-39-3D");
                 switch (packetSrc) {
