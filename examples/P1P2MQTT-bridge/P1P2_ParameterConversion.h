@@ -3837,7 +3837,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       SUBDEVICE("_Mode");                            HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("SHC_Tank");
           default   : UNKNOWN_BIT;
         }
-#        case    4 : return 0;
+        case    4 : return 0;
         case    5 : if (!(M.R.useDHW & 0x02)) return 0;
                     SUBDEVICE("_DHW");
                     HATEMP1;
