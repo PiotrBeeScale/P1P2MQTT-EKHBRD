@@ -1291,7 +1291,7 @@ byte calculatePti(const byte packetSrc, const byte packetDst, const byte packetT
     case 0x30 : pti = (PCKTP_END - PCKTP_START) + 1;
                 break;
 #ifdef EKHBRD // EKHBRD-custom allow 00F038 packet tracking
-    case 0x38 : if (packetDst == 0xF0) pti = (PCKTP_END - PCKTP_START) + 1;
+    case 0x38 : if (packetDst == 0xF0) pti = (PCKTP_END - PCKTP_START) + 10;
                 break;
 #endif
     case 0x31 : pti = (PCKTP_END - PCKTP_START) + 2;
@@ -5118,7 +5118,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
       default :               return 0; // unknown packetSrc
     }
     case 0x38 : // fallthrough 24-bit
-#ifdef EKHBRD // EKHBRD-custom read LWT_Setpoint (byte 4) and WD_Curve_Offset_Raw (byte 18) from 00F038
+#ifdef EKHBRD // EKHBRD-custom read LWT_Setpoint (byte 4) and WD_Curve_Offset_Raw (byte 19) from 00F038
                 if ((packetDst == 0xF0) && (packetSrc == 0x00)) {
                   if (payloadIndex == 4) {
                     CAT_SETTING;
@@ -5128,7 +5128,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                     KEY1_PUB_CONFIG_CHECK_ENTITY("LWT_Setpoint");
                     VALUE_u8;
                   }
-                  if (payloadIndex == 18) {
+                  if (payloadIndex == 19) {
                     CAT_SETTING;
                     SUBDEVICE("_LWT");
                     HACONFIG;
