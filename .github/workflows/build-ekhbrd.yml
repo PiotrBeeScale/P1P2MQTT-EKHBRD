@@ -1,0 +1,49 @@
+name: Build EKHBRD Firmware (ESP8266 + ATmega328P)
+
+on:
+  push:
+    branches: [ ekhbrd-custom ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP8266 3.0.2 + Arnold Modified BSP and AVR cores
+        run: |
+          HOST="github.com"
+          PATH_JSON="esp8266/Arduino/releases/download/3.0.2/package_esp8266com_index.json"
+          URL="https://${HOST}/${PATH_JSON}"
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install esp8266:esp8266@3.0.2 --additional-urls "$URL"
+          arduino-cli core install arduino:avr
+          mkdir -p /tmp/bsp_mod
+          unzip -q -o OSS-dependencies/Arduino_BSP/esp8266-3.0.2-modified.zip -d /tmp/bsp_mod
+          BSP_SRC=$(find /tmp/bsp_mod -maxdepth 2 -type d -name "libraries" -exec dirname {} \; | head -n 1)
+          cp -rf "$BSP_SRC"/* ~/.arduino15/packages/esp8266/hardware/esp8266/3.0.2/
+          mkdir -p ~/Arduino/libraries
+          arduino-cli lib install "WiFiManager" "ArduinoJson@6.21.5" "ESP Telnet@2.0.0"
+          find OSS-dependencies/libraries -name "*.zip" -exec unzip -q -o {} -d ~/Arduino/libraries/ \;
+          rm -rf ~/Arduino/libraries/ESPAsyncTCP-master
+
+      - name: Link P1P2MQTT library
+        run: |
+          ln -s "$GITHUB_WORKSPACE" ~/Arduino/libraries/P1P2MQTT
+
+      - name: Compile ESP8266 bridge (.bin)
+        run: arduino-cli compile --fqbn esp8266:esp8266:d1_mini --build-property "compiler.cpp.extra_flags=-DE_SERIES -DEKHBRD -DAVRISP -w" --build-property "compiler.c.extra_flags=-w" --output-dir build_out examples/P1P2MQTT-bridge/P1P2MQTT-bridge.ino
+
+      - name: Compile ATmega328P monitor (.hex)
+        run: arduino-cli compile --fqbn arduino:avr:uno --build-property "build.f_cpu=8000000L" --build-property "compiler.cpp.extra_flags=-DE_SERIES -DEKHBRD -w" --output-dir build_out examples/P1P2Monitor/P1P2Monitor.ino
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: P1P2MQTT-EKHBRD-binaries
+          path: build_out/*

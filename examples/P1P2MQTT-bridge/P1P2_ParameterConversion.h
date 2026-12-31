@@ -772,6 +772,12 @@ byte maxOutputFilter = 0;
 uint16_t extraAvailabilityStringLengthMax = 0;
 #ifdef E_SERIES
 uint32_t espUptime030 = 0;
+// EKHBRD*ADV1 (Altherma HT) uses shorter 0x10/0x11 packets than other E-series models, with temperatures at other positions.
+// Model is recognized per packet by payload length (excluding header and CRC).
+byte packetPayloadLength = 0;
+#define EKHBRD_000010 (packetPayloadLength == 17)
+#define EKHBRD_000011 (packetPayloadLength == 3)
+#define EKHBRD_400011 ((packetPayloadLength == 12) && !payload[0] && !payload[6] && !payload[9]) // EKHVH* has same length, but status bits in payload[0]
 #endif /* E_SERIES */
 
 // global variable to maintain info from check* to pub*
@@ -1284,6 +1290,10 @@ byte calculatePti(const byte packetSrc, const byte packetDst, const byte packetT
                 break;
     case 0x30 : pti = (PCKTP_END - PCKTP_START) + 1;
                 break;
+#ifdef EKHBRD // EKHBRD-custom allow 00F038 packet tracking
+    case 0x38 : if (packetDst == 0xF0) pti = (PCKTP_END - PCKTP_START) + 10;
+                break;
+#endif
     case 0x31 : pti = (PCKTP_END - PCKTP_START) + 2;
                 // aux_split reply only:
                 if (packetSrc == 0x40) switch (packetDst) {
@@ -3683,7 +3693,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       if (pubHa) {
                         HADEVICE_SELECT;
                         HADEVICE_SELECT_OPTIONS("\"Quiet Level 0\",\"Quiet Level 1\",\"Quiet Level 2\",\"Quiet Level 3\"", "'0':'Quiet Level 0','1':'Quiet Level 1','2':'Quiet Level 2','3':'Quiet Level 3'");
-                        HADEVICE_SELECT_COMMAND_TEMPLATE("{% set modesL={'Quiet Level 1':1,'Quiet Level 2':2,'Quiet Level 3':3}%} {{   ('E3A004D%02X 3A004C02'|format( ((modesL[value])|int)-1)) if value in modesL.keys() else 'E35000100'  }} ");
+                        HADEVICE_SELECT_COMMAND_TEMPLATE("{% if value == 'Quiet Level 0' %}E 38 9 0{% else %}E 38 9 4{% endif %}");
                         HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
                         PUB_CONFIG;
                       }
@@ -3711,7 +3721,8 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
         case   13 :                              CAT_UNKNOWN;                                                               KEY1_PUB_CONFIG_CHECK_ENTITY("Reboot_Related_Q10-00-13");                  VALUE_u8hex;
 //      case   14 : // returns 0x08 or 0x00 on newer version E systems
         case   15 : return 0;
-        case   16 : SUBDEVICE("_Room");
+        case   16 : if (EKHBRD_000010) return 0; // not a setpoint on EKHBRD*ADV1
+                    SUBDEVICE("_Room");
                     HACONFIG;
                     HATEMP1;
                     QOS_CLIMATE;
@@ -3729,7 +3740,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       QOS_SWITCH;
                       if (pubHaBit) {
                         HADEVICE_SWITCH;
-                        HADEVICE_SWITCH_PAYLOADS("E35004800 35004600", "E35004801 35004601");
+                        HADEVICE_SWITCH_PAYLOADS("E 38 2 1", "E 38 2 11");
                         HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
                         PUB_CONFIG;
                       }
@@ -3752,7 +3763,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       HADEVICE_CLIMATE_MODES("S/1/DHW", "\"off\",\"heat\"", "'0':'off','1':'heat'")
                       if (M.R.useDHW & 0x01) HADEVICE_CLIMATE_TEMPERATURE_CURRENT("T/1/Temperature_R5T_DHW_Tank")
                       HADEVICE_CLIMATE_TEMPERATURE_COMMAND("{{'E360003%04X'|format((value*10)|int)}}");
-                      HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E350040%02X 35003E%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                      HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E 38 2 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                       HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
                       PUB_CONFIG;
                     }
@@ -3800,6 +3811,17 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
           case    8 : bcnt = 10; BITBASIS;
           case    0 : if (!(M.R.useDHW & 0x02)) return 0;
                       SUBDEVICE("_DHW");                             HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("DHW"); // follows DHW_Request
+#ifdef EKHBRD
+          case    1 : SUBDEVICE("_DHW");
+                      HACONFIG;
+                      CHECKBIT;
+                      if (pubHa || pubEntity) {
+                        KEY("Valve_DHW_Tank");
+                        PUB_CONFIG;
+                        VALUE_flag8;
+                      }
+                      return 0;
+#endif
           case    4 : if (!(M.R.useDHW & 0x01)) return 0;
                       SUBDEVICE("_Mode");                            HACONFIG;                                              KEYBIT_PUB_CONFIG_PUB_ENTITY("SHC_Tank");
           default   : UNKNOWN_BIT;
@@ -3872,7 +3894,11 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
     }
     case 0x11 :                                  CAT_TEMP; // includes maxOutputFilter = 1;
                 switch (packetSrc) { // temperatures+flow
-      case 0x00 : switch (payloadIndex) {
+      case 0x00 : if (EKHBRD_000011) switch (payloadIndex) {
+        case    2 : SUBDEVICE("_Sensors");                           HACONFIG; HATEMP1;    HYST_F8_8_LE(20);                KEY2_PUB_CONFIG_CHECK_ENTITY("Temperature_Room_Wall"); {float roomTemp = FN_f8_8_LE(payloadPointer) + EE.RToffset * 0.01; VALUE_F_L(roomTemp, 2);}
+        default   : return 0;
+      }
+                  switch (payloadIndex) {
         case    0 : return 0;
         case    1 :
                     SUBDEVICE("_Sensors");                           HACONFIG; HATEMP1;    HYST_F8_8_LE(20);                KEY2_PUB_CONFIG_CHECK_ENTITY("Temperature_Room_Wall"); {float roomTemp = FN_f8_8_LE(payloadPointer) + EE.RToffset * 0.01; VALUE_F_L(roomTemp, 2);}
@@ -3881,7 +3907,17 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
         // case   9 : // some version E types
         default   : UNKNOWN_BYTE;
       }
-      case 0x40 : switch (payloadIndex) {
+      case 0x40 : if (EKHBRD_400011) switch (payloadIndex) {
+        case    2 : SUBDEVICE("_Sensors"); M.R.LWT = FN_f8_8_LE(payloadPointer) + EE.R2Toffset * 0.01;
+                                                                     HACONFIG; HATEMP1;    HYST_F8_8_LE(20);                KEY2_PUB_CONFIG_CHECK_ENTITY("Temperature_R2T_Leaving_Water");             VALUE_F_L(M.R.LWT, 2);
+        case    5 : if (!(M.R.useDHW & 0x01)) return 0;
+                    SUBDEVICE("_DHW");                               HACONFIG; HATEMP1;    HYST_F8_8_LE(20);                KEY2_PUB_CONFIG_CHECK_ENTITY("Temperature_R5T_DHW_Tank");                  VALUE_f8_8_LE;
+        case    8 : SUBDEVICE("_Sensors");                           HACONFIG; HATEMP1;    HYST_F8_8_LE(20);                KEY2_PUB_CONFIG_CHECK_ENTITY("Temperature_Outside_Unit");                  VALUE_f8_8_LE; // confirmed for temperatures above 0 only
+        case   11 : SUBDEVICE("_Sensors"); M.R.RWT = FN_f8_8_LE(payloadPointer) + EE.R4Toffset * 0.01;
+                                                                     HACONFIG; HATEMP1;    HYST_F8_8_LE(20);                KEY2_PUB_CONFIG_CHECK_ENTITY("Temperature_R4T_Return_Water");              VALUE_F_L(M.R.RWT, 2);
+        default   : return 0;
+      }
+                  switch (payloadIndex) {
         case    0 : return 0;
         case    1 : if (EE.useR1T) return 0;
                     SUBDEVICE("_Sensors");
@@ -4114,6 +4150,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
         case    2 : return 0;
         case    3 : SUBDEVICE("_LWT");                               HACONFIG; HATEMP1;                 QOS_CLIMATE;        KEY2_PUB_CONFIG_CHECK_ENTITY("Abs_Cooling");                               VALUE_f8_8_LE; // or f8s8? // in Abs mode
         case    4 : return 0;
+#ifndef EKHBRD
         case    5 : HACONFIG;
                     HATEMP1;
                     SUBDEVICE("_LWT2");
@@ -4123,7 +4160,9 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       KEY2_DEL_CONFIG_CHECK_ENTITY("Abs_Heating_Add");
                     }
                     VALUE_f8_8_LE; // or f8s8? // in Abs mode
+#endif
         case    6 : return 0;
+#ifndef EKHBRD
         case    7 : HACONFIG;
                     HATEMP1;
                     SUBDEVICE("_LWT2");
@@ -4133,8 +4172,10 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       KEY2_DEL_CONFIG_CHECK_ENTITY("Abs_Cooling_Add");
                     }
                     VALUE_f8_8_LE; // or f8s8? // in Abs mode
+#endif
         case    8 : SUBDEVICE("_LWT");                               HACONFIG; HATEMP1;                 QOS_CLIMATE;        KEY1_PUB_CONFIG_CHECK_ENTITY("Deviation_Heating");                         VALUE_s4abs1c;
         case    9 : SUBDEVICE("_LWT");                               HACONFIG; HATEMP1;                 QOS_CLIMATE;        KEY1_PUB_CONFIG_CHECK_ENTITY("Deviation_Cooling");                         VALUE_s4abs1c; // guess
+#ifndef EKHBRD
         case   10 :
                     SUBDEVICE("_LWT2");   
                     HACONFIG;
@@ -4157,6 +4198,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                       KEY1_DEL_CONFIG_CHECK_ENTITY("Deviation_Cooling_Add");
                     }
                     VALUE_s4abs1c; // format guess
+#endif
         case   12 : // first package 37 instead of 00 (55 = initial target temp?)
         case   13 :
         case   14 :
@@ -4601,7 +4643,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                     HATEMP1;
                     SUBDEVICE("_LWT");
                     HADEVICE_CLIMATE;
-                    if (1 || !M.R.controlRTX10) { // RT mode (both for 1 RT-ext and 2 RT, not for 0 LWT) // 1|| as these seem to work even in RT mode
+                    if (1 || !M.R.controlRTX10) {
                       if (M.R.climateMode & 0x40) { // WD
                         KEY("Deviation_Heating");
                         HADEVICE_CLIMATE_TEMPERATURE("S/0/Deviation_Heating", -10, 10, 1)
@@ -4612,11 +4654,11 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                         }
                         if (heatingMode || EE.haSetup || !(M.R.first030 & 0x04)) {
                           HADEVICE_CLIMATE_MODES("S/0/Altherma_On", "\"off\",\"heat\"", "'0':'off','1':'heat'")
-                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E35002F%02X 350031%02X 35002D%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E 38 0 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                           if (!heatingMode) espUptime030 = espUptime;
                         } else {
                           HADEVICE_CLIMATE_MODES("S/0/Altherma_On", "\"off\"", "'0':'off','1':'off'")
-                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0} %}{{'E35002F%02X 350031%02X 35002D%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0} %}{{'E 38 0 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                         }
                         HADEVICE_CLIMATE_TEMPERATURE_COMMAND("{%if(value<0)%}{{'E360008%04X'|format((65536+value*10)|int)}}{%else%}{{'E360008%04X'|format((value*10)|int)}}{%endif%}")
                         HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
@@ -4632,13 +4674,13 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                         }
                         if (heatingMode || EE.haSetup || !(M.R.first030 & 0x04)) {
                           HADEVICE_CLIMATE_MODES("S/0/Altherma_On", "\"off\",\"heat\"", "'0':'off','1':'heat'")
-                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E35002F%02X 350031%02X 35002D%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0,'heat':1} %}{{'E 38 0 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                           if (!heatingMode) espUptime030 = espUptime;
                         } else {
                           HADEVICE_CLIMATE_MODES("S/0/Altherma_On", "\"off\"", "'0':'off','1':'off'")
-                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0} %}{{'E35002F%02X 350031%02X 35002D%02X'|format((modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0, (modes[value]|int) if value in modes.keys() else 0)}}");
+                          HADEVICE_CLIMATE_MODE_COMMAND_TEMPLATE("{% set modes={'off':0} %}{{'E 38 0 %d'|format((modes[value]|int) if value in modes.keys() else 0)}}");
                         }
-                        HADEVICE_CLIMATE_TEMPERATURE_COMMAND("{{'E360006%04X'|format((value*10)|int)}}");
+                        HADEVICE_CLIMATE_TEMPERATURE_COMMAND("{{'E 38 3 %02X'|format((value)|int)}}");
                         HADEVICE_AVAILABILITY("A\/8\/Control_Function", 1, 0);
                         M.R.first030 |= 0x04;
                         PUB_CONFIG_COMMON_NAME("LWT_Heating");
@@ -4647,6 +4689,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                   }
                   VALUE_u0; // ensure Seen is set
                   return 0;
+#ifndef EKHBRD
           case 3 : // LWT cooling main zone
                   HACONFIG;
                   CHECK(1);
@@ -4762,6 +4805,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                   }
                   VALUE_u0; // ensure Seen is set
                   return 0;
+#endif				  
           case 5 : // LWT cooling add zone
                   HACONFIG;
                   CHECK(1);
@@ -5074,6 +5118,32 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
       default :               return 0; // unknown packetSrc
     }
     case 0x38 : // fallthrough 24-bit
+#ifdef EKHBRD // EKHBRD-custom read LWT_Setpoint (byte 4) and WD_Curve_Offset_Raw (byte 19) from 00F038
+                if ((packetDst == 0xF0) && (packetSrc == 0x00)) {
+                  if (payloadIndex == 4) {
+                    CAT_SETTING;
+                    SUBDEVICE("_LWT");
+                    HACONFIG;
+                    HATEMP1;
+                    KEY1_PUB_CONFIG_CHECK_ENTITY("LWT_Setpoint");
+                    VALUE_u8;
+                  }
+                  if (payloadIndex == 19) {
+                    static byte lastCurveRaw = 0xFF;
+                    if ((payload[payloadIndex] != lastCurveRaw) || haConfig) {
+                      lastCurveRaw = payload[payloadIndex];
+                      pubHaEntity = 0x0101;
+                      CAT_SETTING;
+                      SUBDEVICE("_LWT");
+                      HACONFIG;
+                      KEY("WD_Curve_Offset_Raw");
+                      PUB_CONFIG;
+                      VALUE_u8;
+                    }
+                  }
+                  return 0;
+                }
+#endif
     case 0x39 : // fallthrough 24-bit
     case 0x3D : SUBDEVICE("_38-39-3D");
                 switch (packetSrc) {
