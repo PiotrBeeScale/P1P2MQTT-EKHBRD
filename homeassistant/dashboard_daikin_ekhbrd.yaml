@@ -1,0 +1,76 @@
+views:
+  - title: Daikin
+    path: daikin
+    icon: mdi:heat-pump
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: entities
+            title: Daikin Altherma HT – Control (P1P2MQTT)
+            show_header_toggle: false
+            entities:
+              - entity: number.ekhbrd_lwt_setpoint
+                name: Leaving Water Setpoint (LWT)
+                icon: mdi:thermometer-water
+              - entity: number.ekhbrd_room_setpoint
+                name: Room Setpoint
+                icon: mdi:home-thermometer-outline
+              - entity: number.ekhbrd_wd_curve_offset
+                name: Weather-Dependent Curve Offset
+                icon: mdi:chart-bell-curve-cumulative
+              - type: divider
+              - entity: switch.ekhbrd_space_heating
+                name: Space Heating
+                icon: mdi:radiator
+              - entity: switch.ekhbrd_dhw_tank
+                name: DHW Tank Heating
+                icon: mdi:water-boiler
+              - entity: switch.ekhbrd_dhw_booster
+                name: DHW Booster
+                icon: mdi:water-boiler-alert
+              - entity: switch.ekhbrd_quiet_mode
+                name: Outdoor Unit Quiet Mode
+                icon: mdi:volume-low
+              - type: divider
+              - entity: switch.bridge0_bridge_control_function
+                name: P1/P2 Controller Mode (ON=HA+BRC, OFF=BRC Only)
+                icon: mdi:account-switch
+
+          - type: entities
+            title: Daikin Altherma HT – Temperatures & Status
+            show_header_toggle: false
+            entities:
+              - entity: sensor.bridge0_sensors_temperature_r2t_leaving_water
+                name: Leaving Water Temp (LWT)
+                icon: mdi:thermometer-chevron-up
+              - entity: sensor.bridge0_sensors_temperature_r4t_return_water
+                name: Return Water Temp (RWT)
+                icon: mdi:thermometer-chevron-down
+              - entity: sensor.bridge0_dhw_temperature_r5t_dhw_tank
+                name: DHW Tank Temp
+                icon: mdi:coolant-temperature
+              - entity: sensor.bridge0_sensors_temperature_outside_unit
+                name: Outdoor Temp
+                icon: mdi:home-thermometer
+              - entity: sensor.bridge0_sensors_temperature_room_wall
+                name: Room Temp (BRC)
+                icon: mdi:thermometer
+              - type: divider
+              - entity: binary_sensor.bridge0_mode_circulation_pump
+                name: Circulation Pump
+                icon: mdi:pump
+              - entity: binary_sensor.bridge0_mode_compressor
+                name: Compressor
+                icon: mdi:engine
+              - entity: binary_sensor.bridge0_dhw_valve_dhw_tank
+                name: 3-Way Valve (DHW Active)
+                icon: mdi:valve
+              - entity: binary_sensor.bridge0_mode_buh
+                name: Backup Heater (BUH)
+                icon: mdi:heating-coil
+              - entity: binary_sensor.bridge0_mode_defrost_active
+                name: Defrost Active
+                icon: mdi:snowflake-melt
+              - entity: sensor.bridge0_mode_errorcode1
+                name: Error Code
+                icon: mdi:alert-circle-outline
