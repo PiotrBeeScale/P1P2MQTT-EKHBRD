@@ -5132,11 +5132,16 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                 }
                 if ((packetDst == 0xF0) && (packetSrc == 0x40)) {
                   if (payloadIndex == 13) {
-                    CAT_SETTING;
-                    SUBDEVICE("_LWT");
-                    HACONFIG;
-                    KEY1_PUB_CONFIG_CHECK_ENTITY("WD_Curve_Offset_Raw");
-                    VALUE_u8;
+                    static byte lastCurveRaw = 0xFF;
+                    if ((payload[payloadIndex] != lastCurveRaw) || haConfig) {
+                      lastCurveRaw = payload[payloadIndex];
+                      CAT_SETTING;
+                      SUBDEVICE("_LWT");
+                      HACONFIG;
+                      KEY("WD_Curve_Offset_Raw");
+                      PUB_CONFIG;
+                      VALUE_u8;
+                    }
                   }
                   return 0;
                 }
