@@ -1,0 +1,82 @@
+mqtt:
+  switch:
+    - name: "EKHBRD Ogrzewanie CO"
+      unique_id: "ekhbrd_heating_co_switch"
+      command_topic: "P1P2/W/P1P2MQTT/bridge0"
+      payload_on: "E 38 0 1"
+      payload_off: "E 38 0 0"
+      optimistic: false
+      qos: 1
+      icon: "mdi:radiator"
+
+    - name: "EKHBRD Zasobnik CWU"
+      unique_id: "ekhbrd_dhw_switch"
+      command_topic: "P1P2/W/P1P2MQTT/bridge0"
+      payload_on: "E 38 2 1"
+      payload_off: "E 38 2 0"
+      optimistic: false
+      qos: 1
+      icon: "mdi:water-boiler"
+
+    - name: "EKHBRD Booster CWU"
+      unique_id: "ekhbrd_dhw_booster_switch"
+      command_topic: "P1P2/W/P1P2MQTT/bridge0"
+      payload_on: "E 38 2 11"
+      payload_off: "E 38 2 1"
+      optimistic: false
+      qos: 1
+      icon: "mdi:lightning-bolt-circle"
+
+    - name: "EKHBRD Tryb Cichy"
+      unique_id: "ekhbrd_quiet_mode_switch"
+      command_topic: "P1P2/W/P1P2MQTT/bridge0"
+      payload_on: "E 38 9 4"
+      payload_off: "E 38 9 0"
+      state_topic: "P1P2/P/P1P2MQTT/bridge0/S/0/Quiet_Mode_Active"
+      state_on: "1"
+      state_off: "0"
+      optimistic: false
+      qos: 1
+      icon: "mdi:volume-off"
+
+
+  number:
+    - name: "EKHBRD Zadana Temperatura LWT"
+      unique_id: "ekhbrd_lwt_setpoint_number"
+      command_topic: "P1P2/W/P1P2MQTT/bridge0"
+      command_template: "E 38 3 {{ '%02X' | format(value | int) }}"
+      state_topic: "P1P2/P/P1P2MQTT/bridge0/S/2/LWT_Setpoint"
+      min: 25
+      max: 80
+      step: 1
+      unit_of_measurement: "°C"
+      mode: "slider"
+      qos: 1
+      icon: "mdi:thermometer-water"
+
+    - name: "EKHBRD Zadana Temperatura Pokoju"
+      unique_id: "ekhbrd_room_setpoint_number"
+      command_topic: "P1P2/W/P1P2MQTT/bridge0"
+      command_template: "E 38 7 {{ '%02X' | format(value | int) }}"
+      state_topic: "P1P2/P/P1P2MQTT/bridge0/S/0/Room_Heating_Setpoint"
+      min: 16
+      max: 32
+      step: 1
+      unit_of_measurement: "°C"
+      mode: "slider"
+      qos: 1
+      icon: "mdi:home-thermometer"
+
+    - name: "EKHBRD Przesunięcie Krzywej Grzewczej"
+      unique_id: "ekhbrd_wd_curve_offset_number"
+      command_topic: "P1P2/W/P1P2MQTT/bridge0"
+      command_template: "E 38 0D {{ '%02X' | format(69 + (value | int)) }}"
+      state_topic: "P1P2/P/P1P2MQTT/bridge0/S/2/WD_Curve_Offset_Raw"
+      value_template: "{{ (value | int) - 69 }}"
+      min: -5
+      max: 5
+      step: 1
+      unit_of_measurement: "°C"
+      mode: "slider"
+      qos: 1
+      icon: "mdi:chart-bell-curve-cumulative"
