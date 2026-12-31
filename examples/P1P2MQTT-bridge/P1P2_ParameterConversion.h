@@ -5135,6 +5135,7 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
                     static byte lastCurveRaw = 0xFF;
                     if ((payload[payloadIndex] != lastCurveRaw) || haConfig) {
                       lastCurveRaw = payload[payloadIndex];
+                      pubHaEntity = 0x0101;
                       CAT_SETTING;
                       SUBDEVICE("_LWT");
                       HACONFIG;
