@@ -5118,7 +5118,6 @@ byte bytesbits2keyvalue(byte packetSrc, byte packetDst, byte packetType, byte pa
       default :               return 0; // unknown packetSrc
     }
     case 0x38 : // fallthrough 24-bit
-    case 0x38 : // fallthrough 24-bit
 #ifdef EKHBRD // EKHBRD-custom read LWT_Setpoint (byte 4) and WD_Curve_Offset_Raw (byte 19) from 00F038
                 if ((packetDst == 0xF0) && (packetSrc == 0x00)) {
                   if (payloadIndex == 4) {
