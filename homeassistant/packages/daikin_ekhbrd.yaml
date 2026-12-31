@@ -1,6 +1,6 @@
 mqtt:
   switch:
-    - name: "EKHBRD Ogrzewanie CO"
+    - name: "EKHBRD Space Heating"
       unique_id: "ekhbrd_heating_co_switch"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       payload_on: "E 38 0 1"
@@ -9,7 +9,7 @@ mqtt:
       qos: 1
       icon: "mdi:radiator"
 
-    - name: "EKHBRD Zasobnik CWU"
+    - name: "EKHBRD DHW Tank"
       unique_id: "ekhbrd_dhw_switch"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       payload_on: "E 38 2 1"
@@ -18,7 +18,7 @@ mqtt:
       qos: 1
       icon: "mdi:water-boiler"
 
-    - name: "EKHBRD Booster CWU"
+    - name: "EKHBRD DHW Booster"
       unique_id: "ekhbrd_dhw_booster_switch"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       payload_on: "E 38 2 11"
@@ -27,7 +27,7 @@ mqtt:
       qos: 1
       icon: "mdi:lightning-bolt-circle"
 
-    - name: "EKHBRD Tryb Cichy"
+    - name: "EKHBRD Quiet Mode"
       unique_id: "ekhbrd_quiet_mode_switch"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       payload_on: "E 38 9 4"
@@ -39,9 +39,8 @@ mqtt:
       qos: 1
       icon: "mdi:volume-off"
 
-
   number:
-    - name: "EKHBRD Zadana Temperatura LWT"
+    - name: "EKHBRD LWT Setpoint"
       unique_id: "ekhbrd_lwt_setpoint_number"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       command_template: "E 38 3 {{ '%02X' | format(value | int) }}"
@@ -54,7 +53,7 @@ mqtt:
       qos: 1
       icon: "mdi:thermometer-water"
 
-    - name: "EKHBRD Zadana Temperatura Pokoju"
+    - name: "EKHBRD Room Setpoint"
       unique_id: "ekhbrd_room_setpoint_number"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       command_template: "E 38 7 {{ '%02X' | format(value | int) }}"
@@ -67,7 +66,7 @@ mqtt:
       qos: 1
       icon: "mdi:home-thermometer"
 
-    - name: "EKHBRD Przesunięcie Krzywej Grzewczej"
+    - name: "EKHBRD WD Curve Offset"
       unique_id: "ekhbrd_wd_curve_offset_number"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       command_template: "E 38 0D {{ '%02X' | format(69 + (value | int)) }}"
