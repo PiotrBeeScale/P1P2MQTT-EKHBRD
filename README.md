@@ -10,16 +10,17 @@ This repository extends their work with additional parameter decoding (`LWT_Setp
 ---
 
 ## Quick Start & Precompiled Firmware
-1. Download the precompiled binaries from the **[Releases](../../releases)** page:
-   - `P1P2MQTT-bridge.ino.bin` (for **ESP8266**)
-   - `P1P2Monitor.ino.hex` (for **ATmega328P**)
+1. Download the precompiled binaries either from the **[Releases](../../releases)** page or directly from the **`Firmware_images/EKHBRD/`** directory in this repository:
+   - `Firmware_images/EKHBRD/P1P2MQTT-bridge.ino.bin` (for **ESP8266**)
+   - `Firmware_images/EKHBRD/P1P2Monitor.ino.hex` (for **ATmega328P**)
 2. Flash `P1P2MQTT-bridge.ino.bin` via the ESP8266 web interface (`http://<bridge-ip>/update`).
 3. Flash `P1P2Monitor.ino.hex` to ATmega328P over Wi-Fi (`AVRISP` on port `328`):
    ```powershell
    avrdude -v -p atmega328p -c stk500v1 -P net:<bridge-ip>:328 -U flash:w:P1P2Monitor.ino.hex:i
    ```
 4. Ensure no other external P1/P2 interface module (`0xF0`) is connected to the bus at the same time, then enable external controller mode (`L 1` / `Control_Function = ON`) to allow two-way communication alongside the wall-mounted **BRC21A52**.
-5. Copy `homeassistant/packages/daikin_ekhbrd.yaml` into your Home Assistant `packages` folder, reload MQTT entities, and import `homeassistant/dashboard_daikin_ekhbrd.yaml` into your dashboard.
+5. Copy `homeassistant/packages/daikin_ekhbrd.yaml` into your Home Assistant `packages` folder, reload MQTT entities, and import `homeassistant/dashboard_daikin_ekhbrd.yaml` into your dashboard
+
 <br>
 <br>
 <br>
