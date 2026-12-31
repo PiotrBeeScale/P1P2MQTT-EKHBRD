@@ -633,6 +633,7 @@ bool ekhParamValid(uint16_t nr, uint32_t val) {
     case 3  : return ((val >= EKHBRD_LWT_MIN) && (val <= EKHBRD_LWT_MAX));
     case 7  : return ((val >= EKHBRD_ROOM_MIN) && (val <= EKHBRD_ROOM_MAX));
     case 9  : return !(val & ~0x04UL);
+    case 13 : return ((val >= 0x40) && (val <= 0x4A)); // EKHBRD-custom WD curve offset (-5..+5 C)
     default : return 0;
   }
 }
