@@ -1,3 +1,33 @@
+# Daikin Altherma HT (EKHBRD) – P1P2MQTT Home Assistant Integration
+
+## Credits & Upstream Projects
+This project is a custom modification based on:
+- **[P1P2Serial / P1P2MQTT](https://github.com)** – original P1/P2 bus library and MQTT bridge created by **Arnold Niessen (`Arnold-n`)**.
+- **[jirkaherzig/P1P2MQTT](https://github.com)** – fork by **Jiří Herzig (`jirkaherzig`)** introducing initial `EKHBRD` external controller (`0xF0`) emulation.
+
+This repository extends their work with additional parameter decoding (`LWT_Setpoint`, `Valve_DHW_Tank`, full-range Weather-Dependent curve offset `-5 °C` to `+5 °C`) and ready-to-use **Home Assistant** MQTT packages and dashboards for **Daikin Altherma HT (`EKHBRD`)** heat pumps.
+
+---
+
+## Quick Start & Precompiled Firmware
+1. Download the precompiled binaries from the **[Releases](../../releases)** page:
+   - `P1P2MQTT-bridge.ino.bin` (for **ESP8266**)
+   - `P1P2Monitor.ino.hex` (for **ATmega328P**)
+2. Flash `P1P2MQTT-bridge.ino.bin` via the ESP8266 web interface (`http://<bridge-ip>/update`).
+3. Flash `P1P2Monitor.ino.hex` to ATmega328P over Wi-Fi (`AVRISP` on port `328`):
+   ```powershell
+   avrdude -v -p atmega328p -c stk500v1 -P net:<bridge-ip>:328 -U flash:w:P1P2Monitor.ino.hex:i
+   ```
+4. Ensure no other external P1/P2 interface module (`0xF0`) is connected to the bus at the same time, then enable external controller mode (`L 1` / `Control_Function = ON`) to allow two-way communication alongside the wall-mounted **BRC21A52**.
+5. Copy `homeassistant/packages/daikin_ekhbrd.yaml` into your Home Assistant `packages` folder, reload MQTT entities, and import `homeassistant/dashboard_daikin_ekhbrd.yaml` into your dashboard.
+<br>
+<br>
+<br>
+<br>
+<br>
+
+---
+
 # Control your heat pump from Home Assistant with P1P2MQTT
 
 Since the v0.9.46 release, climate controls are automatically configured in Home Assistant. v0.9.46 (or later) comes with a lot of improvements and changes, please see the [v0.9.46 release notes](doc/v0.9.46-ReleaseNotes.md).
