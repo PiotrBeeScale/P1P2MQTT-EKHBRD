@@ -1,7 +1,8 @@
 mqtt:
   switch:
     - name: "EKHBRD Space Heating"
-      unique_id: "ekhbrd_heating_co_switch"
+      unique_id: "ekhbrd_heating_co_switch_en"
+      default_entity_id: "switch.ekhbrd_space_heating"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       payload_on: "E 38 0 1"
       payload_off: "E 38 0 0"
@@ -10,7 +11,8 @@ mqtt:
       icon: "mdi:radiator"
 
     - name: "EKHBRD DHW Tank"
-      unique_id: "ekhbrd_dhw_switch"
+      unique_id: "ekhbrd_dhw_switch_en"
+      default_entity_id: "switch.ekhbrd_dhw_tank"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       payload_on: "E 38 2 1"
       payload_off: "E 38 2 0"
@@ -19,7 +21,8 @@ mqtt:
       icon: "mdi:water-boiler"
 
     - name: "EKHBRD DHW Booster"
-      unique_id: "ekhbrd_dhw_booster_switch"
+      unique_id: "ekhbrd_dhw_booster_switch_en"
+      default_entity_id: "switch.ekhbrd_dhw_booster"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       payload_on: "E 38 2 11"
       payload_off: "E 38 2 1"
@@ -28,7 +31,8 @@ mqtt:
       icon: "mdi:lightning-bolt-circle"
 
     - name: "EKHBRD Quiet Mode"
-      unique_id: "ekhbrd_quiet_mode_switch"
+      unique_id: "ekhbrd_quiet_mode_switch_en"
+      default_entity_id: "switch.ekhbrd_quiet_mode"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       payload_on: "E 38 9 4"
       payload_off: "E 38 9 0"
@@ -41,7 +45,8 @@ mqtt:
 
   number:
     - name: "EKHBRD LWT Setpoint"
-      unique_id: "ekhbrd_lwt_setpoint_number"
+      unique_id: "ekhbrd_lwt_setpoint_number_en"
+      default_entity_id: "number.ekhbrd_lwt_setpoint"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       command_template: "E 38 3 {{ '%02X' | format(value | int) }}"
       state_topic: "P1P2/P/P1P2MQTT/bridge0/S/2/LWT_Setpoint"
@@ -54,7 +59,8 @@ mqtt:
       icon: "mdi:thermometer-water"
 
     - name: "EKHBRD Room Setpoint"
-      unique_id: "ekhbrd_room_setpoint_number"
+      unique_id: "ekhbrd_room_setpoint_number_en"
+      default_entity_id: "number.ekhbrd_room_setpoint"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       command_template: "E 38 7 {{ '%02X' | format(value | int) }}"
       state_topic: "P1P2/P/P1P2MQTT/bridge0/S/0/Room_Heating_Setpoint"
@@ -67,7 +73,8 @@ mqtt:
       icon: "mdi:home-thermometer"
 
     - name: "EKHBRD WD Curve Offset"
-      unique_id: "ekhbrd_wd_curve_offset_number"
+      unique_id: "ekhbrd_wd_curve_offset_number_en"
+      default_entity_id: "number.ekhbrd_wd_curve_offset"
       command_topic: "P1P2/W/P1P2MQTT/bridge0"
       command_template: "E 38 0D {{ '%02X' | format(69 + (value | int)) }}"
       state_topic: "P1P2/P/P1P2MQTT/bridge0/S/2/WD_Curve_Offset_Raw"
